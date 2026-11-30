@@ -30,10 +30,11 @@
   }
 
   /* Paragraphs */
+  p&, & > :is(ul, ol, p) { text-wrap: pretty; }
+
   & > pre { margin: var(--margin-paragraph); }
 
   & > :is(ul, ol, p) {
-    text-wrap: pretty;
     margin: var(--margin-paragraph);
 
     pre { margin: var(--margin-subparagraph); }
