@@ -108,7 +108,7 @@ def test_set_language(client: Client) -> None:
     current_path_language = 'en-us'
     target_language = 'en-gb'
 
-    # Switch to the target language
+    # Check that we're redirected to the correct page when switching to the target language
     client.cookies[settings.LANGUAGE_COOKIE_NAME] = current_cookie_language
     response = client.post(
         reverse('set_language'),
@@ -116,8 +116,18 @@ def test_set_language(client: Client) -> None:
         HTTP_REFERER=f'/{current_path_language}/localization/',
     )
 
-    # Check that we're redirected to the correct page
     expected_path = f'/{target_language}/localisation/'  # codespell:ignore localisation
     assert response.status_code == 302
     assert response.headers['Location'] == expected_path
     assert response.cookies[settings.LANGUAGE_COOKIE_NAME].value == target_language
+
+    # Check that a GET request redirects without changing the saved language preference
+    return_path = f'/{current_path_language}/localization/'
+    response = client.get(
+        reverse('set_language'),
+        {'next': return_path, 'language': current_path_language},
+    )
+
+    assert response.status_code == 302
+    assert response.headers['Location'] == return_path
+    assert settings.LANGUAGE_COOKIE_NAME not in response.cookies

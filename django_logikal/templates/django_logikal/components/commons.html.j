@@ -249,6 +249,7 @@
     </menu>
   </div>
 {% endmacro %}
+
 {% macro messages(messages, id='messages') %}
   {#
   Show messages as a popover notification.
