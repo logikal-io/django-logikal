@@ -50,6 +50,10 @@ Utilities
         HTMXTemplateMixin, HTMXFormMixin,
         HTMXTemplateView, HTMXFormView, HTMXUpdateView,
 
+Internationalization
+--------------------
+.. autofunction:: django_logikal.views.i18n.set_language
+
 Authentication
 --------------
 .. note:: The ``auth`` extra needs to be installed for these views to function correctly.

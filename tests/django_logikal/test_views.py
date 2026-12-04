@@ -3,8 +3,10 @@ from datetime import date
 from typing import cast
 
 from django import forms
+from django.conf import settings
 from django.template.response import TemplateResponse
-from django.test import RequestFactory
+from django.test import Client, RequestFactory, override_settings
+from django.urls import reverse
 from pytest import mark
 
 from django_logikal.forms.generic import Form, FormMeta
@@ -96,3 +98,36 @@ def test_htmx_update_validation(rf: RequestFactory, status: Status) -> None:
         assert '<li>Only active projects can be renamed.</li>' in response_content
     else:
         assert re.search(r'<ul class="errors">\s*</ul>', response_content)  # no errors
+
+
+@mark.django_db
+@override_settings(LANGUAGES=[*settings.LANGUAGES, ('de-de', 'German')])
+def test_set_language(client: Client) -> None:
+    # Cookie language is different from the path language and we're using a different target too
+    current_cookie_language = 'de-de'
+    current_path_language = 'en-us'
+    target_language = 'en-gb'
+
+    # Check that we're redirected to the correct page when switching to the target language
+    client.cookies[settings.LANGUAGE_COOKIE_NAME] = current_cookie_language
+    response = client.post(
+        reverse('set_language'),
+        {'language': target_language},
+        HTTP_REFERER=f'/{current_path_language}/localization/',
+    )
+
+    expected_path = f'/{target_language}/localisation/'  # codespell:ignore localisation
+    assert response.status_code == 302
+    assert response.headers['Location'] == expected_path
+    assert response.cookies[settings.LANGUAGE_COOKIE_NAME].value == target_language
+
+    # Check that a GET request redirects without changing the saved language preference
+    return_path = f'/{current_path_language}/localization/'
+    response = client.get(
+        reverse('set_language'),
+        {'next': return_path, 'language': current_path_language},
+    )
+
+    assert response.status_code == 302
+    assert response.headers['Location'] == return_path
+    assert settings.LANGUAGE_COOKIE_NAME not in response.cookies
