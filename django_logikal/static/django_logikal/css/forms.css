@@ -53,11 +53,18 @@ form, .form-group {
     padding-inline-start: var(--length-text-indent);
   }
 
+  .form-errors {
+    color: var(--theme-color-danger);
+
+    form:not(:has(.errors li)) & { display: none; }
+  }
+
   .errors {
     display: block;
     text-align: start;
     margin-block-start: var(--length-gap-subelement);
     color: var(--theme-color-danger);
+
     &:not(:has(li)) { display: none; }
 
     &.nonfield {

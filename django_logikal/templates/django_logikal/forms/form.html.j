@@ -3,6 +3,9 @@
   <form id="{{ form.id }}" action="{{ action }}" method="post">
 {% endif %}
 {% if form.Meta.header %}<h1>{{ form.Meta.header }}</h1>{% endif %}
+{% if form.Meta.error_text and form.errors %}
+  <p class="form-errors">{{ form.Meta.error_text }}</p>
+{% endif %}
 {% if form.Meta.help_text %}<div class="helptext">{{ form.Meta.help_text }}</div>{% endif %}
 {{ csrf_input }}
 {{ errors }}

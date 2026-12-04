@@ -14,3 +14,4 @@ class AuthForm(Form):
         id = 'auth'
         action_url_name = 'account_auth'
         action_button_text = _('Next')
+        error_text = _('Please correct the errors below.')

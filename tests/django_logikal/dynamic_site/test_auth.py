@@ -1,5 +1,5 @@
 import re
-from time import sleep, time
+from time import time
 
 import jwt
 from anymail.message import AnymailMessage
@@ -13,6 +13,8 @@ from pytest_logikal import Browser, LiveURL, set_browser
 from pytest_mock import MockerFixture
 from requests_mock import Mocker as RequestsMocker
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions
+from selenium.webdriver.support.wait import WebDriverWait
 
 from django_logikal.views.generic import VALIDATION_RATE_LIMIT_KEY
 from tests.django_logikal import factories, scenarios
@@ -65,6 +67,24 @@ def reset_password(browser: Browser, user: User, mailoutbox: list[AnymailMessage
 
 
 @set_browser(scenarios.desktop)
+def test_form_errors(live_url: LiveURL, browser: Browser) -> None:
+    invalid_email = 'name@example'  # value is valid in the browser but invalid in Django
+    browser.get(live_url('account_auth'))
+    browser.find_element(By.ID, 'form-auth-email').send_keys(invalid_email)
+    browser.find_element(By.ID, 'form-auth-action').click()
+    browser.wait_for_element(By.CSS_SELECTOR, '#form-auth .form-errors')
+    browser.check()
+
+    # Make sure the error message disappears when the error is corrected
+    valid_email = 'name@example.com'
+    email = browser.find_element(By.ID, 'form-auth-email')
+    email.clear()
+    email.send_keys(valid_email)
+    browser.wait_for_element(By.CSS_SELECTOR, '#form-auth:not(:has(.errors li))')
+    browser.check('no_errors')
+
+
+@set_browser(scenarios.desktop)
 def test_field_validation(live_url: LiveURL, browser: Browser) -> None:
     # See https://github.com/pytest-dev/pytest-factoryboy/issues/269
     user: User = UserFactory()  # type: ignore[assignment]
@@ -81,12 +101,12 @@ def test_field_validation(live_url: LiveURL, browser: Browser) -> None:
     # Start typing the email
     user_email = user.email.split('@')
     email.send_keys(user_email[0])
-    sleep(1)
+    browser.wait_for_element(By.CSS_SELECTOR, '#form-auth-email-error li')
     browser.check('auth_invalid_email')
 
     # Finish typing the email
     email.send_keys(f'@{user_email[1]}')
-    sleep(1)
+    browser.wait_for_element(By.CSS_SELECTOR, '#form-auth:not(:has(.errors li))')
     browser.check('auth_valid_email')
 
     # Click "Next" button
@@ -96,7 +116,7 @@ def test_field_validation(live_url: LiveURL, browser: Browser) -> None:
     # Start typing the password
     password = browser.find_element(By.ID, 'form-login-password')
     password.send_keys(USER_PASSWORD[:5])
-    sleep(1)
+    browser.wait_for_element(By.CSS_SELECTOR, '#form-login-password-error li')
     browser.check('login_invalid_password')
 
     # Check toggle hover
@@ -105,7 +125,7 @@ def test_field_validation(live_url: LiveURL, browser: Browser) -> None:
 
     # Finish typing the password
     password.send_keys(USER_PASSWORD[5:] + '-invalid')
-    sleep(1)
+    browser.wait_for_element(By.CSS_SELECTOR, '#form-login:not(:has(.errors li))')
     browser.check('login_valid_password')
 
     # Login error message
@@ -228,14 +248,19 @@ def test_password_change(live_url: LiveURL, browser: Browser) -> None:
 
     old_password = browser.find_element(By.ID, 'form-change-password-oldpassword')
     old_password.send_keys(f'{USER_PASSWORD}-invalid')
-    sleep(3)
+    browser.wait_for_element(By.CSS_SELECTOR, '#form-change-password-oldpassword-error li')
     browser.check('change_password_invalid')
 
     old_password.clear()
     old_password.send_keys(USER_PASSWORD)
     new_password = browser.find_element(By.ID, 'form-change-password-password1')
     new_password.send_keys(TEST_USER_NEW_PASSWORD)
-    sleep(3)
+    new_password_errors = browser.find_element(
+        By.CSS_SELECTOR,
+        '.input-field:has(#form-change-password-password1) .errors',
+    )
+    WebDriverWait(browser, 10).until(expected_conditions.staleness_of(new_password_errors))
+    browser.wait_for_element(By.CSS_SELECTOR, '#form-change-password:not(:has(.errors li))')
     browser.check('change_password_valid')
 
     browser.find_element(By.ID, 'form-change-password-action').click()
@@ -349,7 +374,12 @@ def test_set_password(
 
     new_password = browser.find_element(By.ID, 'form-set-password-password1')
     new_password.send_keys(TEST_USER_NEW_PASSWORD)
-    sleep(2)
+    new_password_errors = browser.find_element(
+        By.CSS_SELECTOR,
+        '.input-field:has(#form-set-password-password1) .errors',
+    )
+    WebDriverWait(browser, 10).until(expected_conditions.staleness_of(new_password_errors))
+    browser.wait_for_element(By.CSS_SELECTOR, '#form-set-password:not(:has(.errors li))')
     browser.check('set_password_valid')
 
     browser.find_element(By.ID, 'form-set-password-action').click()
