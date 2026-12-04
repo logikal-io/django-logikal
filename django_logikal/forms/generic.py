@@ -60,6 +60,7 @@ class FormMeta:
 
     # Element attributes
     header: StrOrPromise | None = None  #: The form header to use.
+    error_text: StrOrPromise | None = None  #: The text to show when the form has errors.
     help_text: StrOrPromise | None = None  #: The form help text to use.
     action_button_text: StrOrPromise | None = None  #: The text to use for the action button.
     back_url_name: str | None = None  #: The URL name to use for the back action.
