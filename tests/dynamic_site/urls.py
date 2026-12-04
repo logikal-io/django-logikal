@@ -5,7 +5,6 @@ from typing import Any
 from django.conf.urls.i18n import i18n_patterns
 from django.urls import include, path
 from django.utils.translation import gettext_lazy  # not using underscore to test extraction
-from django.views.i18n import set_language
 from rest_framework import urls as rest_framework_auth_urls
 from rest_framework.routers import DefaultRouter as APIRouter
 
@@ -13,6 +12,7 @@ from django_logikal.sitemap import StaticSitemap
 from django_logikal.templates import Template
 from django_logikal.urls import utility_paths
 from django_logikal.views.generic import ERROR_HANDLERS, public, redirect_to
+from django_logikal.views.i18n import set_language
 from tests.dynamic_site import models, views
 
 

@@ -120,7 +120,10 @@
           ) }}
         </menu>
       {% else %}
-        {% set current = (item.view_name == url_name(request)) if request|default(none) else false %}
+        {% set current = (
+          item.view_name == url_name(request)
+          if request|default(none) and request.resolver_match else false
+        ) %}
         {% set base_classes = ['button'] %}
         {% if current %}
           {% set base_classes = base_classes + ['disabled'] %}
