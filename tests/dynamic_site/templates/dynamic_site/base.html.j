@@ -31,7 +31,7 @@
       {# Menu items #}
       {% set view_kwargs = {'url_path_arg': 'path'} %}
       {% set menu_items = [
-        menu_item(title='Home', view_name='dynamic_site:home'),
+        menu_item(title=gettext_lazy('Home'), view_name='dynamic_site:home'),
         menu_item(title='Errors', submenu=[
           menu_item(title='404', view_name='error:404', id='submenu-404', classes=['neutral']),
           menu_item(title='500', view_name='error:500', id='submenu-500', classes=['neutral']),

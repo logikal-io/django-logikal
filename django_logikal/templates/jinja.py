@@ -136,6 +136,7 @@ def environment(**options: Any) -> Environment:
         'language': functions.language,
         'languages': functions.languages,
         'format': functions.format,
+        'gettext_lazy': translation.gettext_lazy,
         # Other utilities
         'cwd': functions.cwd,
         'now': functions.now,
