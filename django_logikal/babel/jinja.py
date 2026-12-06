@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any, BinaryIO
 
 from jinja2 import nodes
-from jinja2.ext import babel_extract
+from jinja2.ext import babel_extract as jinja2_babel_extract
 from termcolor import colored
 
 from django_logikal.templates.jinja import DEFAULT_OPTIONS, environment
@@ -89,7 +89,7 @@ def get_macro_to_caller_lines(macro_file_path: Path, macros: set[str]) -> dict[i
     return macro_to_caller_lines
 
 
-def babel_extract_extended(
+def babel_extract(
     fileobj: BinaryIO,
     keywords: Sequence[str],
     comment_tags: Sequence[str],
@@ -97,7 +97,7 @@ def babel_extract_extended(
 ) -> Iterator[tuple[int, str, str | None | tuple[str | None, ...], list[str]]]:
     # Load template messages
     fileobj.seek(0)
-    yield from babel_extract(
+    yield from jinja2_babel_extract(
         fileobj=fileobj,
         keywords=keywords,
         comment_tags=comment_tags,
@@ -107,7 +107,7 @@ def babel_extract_extended(
     # Load imported macros
     fileobj.seek(0)
     env = environment(**DEFAULT_OPTIONS)
-    template = env.parse(fileobj.read().decode('utf-8'))
+    template = env.parse(fileobj.read().decode(encoding='utf-8'))
     macro_file_names = get_macro_file_names(template=template)
 
     # Load messages from imported macros
@@ -122,7 +122,7 @@ def babel_extract_extended(
             macro_file_path=macro_file_path, macros=macros,
         )
         with macro_file_path.open('rb') as macro_template_file:
-            for message in babel_extract(
+            for message in jinja2_babel_extract(
                 fileobj=macro_template_file,
                 keywords=keywords,
                 comment_tags=comment_tags,

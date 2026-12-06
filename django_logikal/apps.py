@@ -75,7 +75,7 @@ def check_settings(*_args: Any, **_kwargs: Any) -> list[Error]:
     # Check SOCIALACCOUNT_ONLY and ALLAUTH_SOCIAL_PROVIDERS
     if (
         'allauth' in getattr(settings, 'INSTALLED_APPS', [])
-        and getattr(settings, 'SOCIALACCOUNT_ONLY', False)
+        and getattr(settings, 'SOCIALACCOUNT_ONLY', None)
         and not getattr(settings, 'ALLAUTH_SOCIAL_PROVIDERS', None)
     ):
         errors.append(Error(

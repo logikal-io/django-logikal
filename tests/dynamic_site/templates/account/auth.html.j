@@ -11,6 +11,7 @@
         csrf_input=csrf_input,
         form=form,
         header=_('Continue to access all content'),
+        provider_login_text=gettext_lazy('Continue with %(provider)s'),
         provider_login_urls=provider_login_urls,
       ) }}
     </section>

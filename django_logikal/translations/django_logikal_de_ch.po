@@ -1,0 +1,144 @@
+# pytest: skip
+# Translation template for project "django-logikal"
+# Copyright 2026 Logikal GmbH
+msgid ""
+msgstr ""
+"Project-Id-Version: django-logikal v9.2.3.dev2+ge06d7e938.d20261116\n"
+"Report-Msgid-Bugs-To: Gergely Kalmár <contact@logikal.io>\n"
+"POT-Creation-Date: 2026-12-06 17:39+0100\n"
+"PO-Revision-Date: 2026-12-06 17:07+0100\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: de_CH\n"
+"Language-Team: de_CH <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: django_logikal/forms/account.py django_logikal/forms/allauth.py
+msgid "Email address"
+msgstr ""
+
+#: django_logikal/forms/account.py django_logikal/forms/allauth.py
+msgid "email@example.com"
+msgstr ""
+
+#: django_logikal/forms/account.py django_logikal/forms/allauth.py
+msgid "Next"
+msgstr ""
+
+#: django_logikal/forms/account.py
+msgid "Please correct the errors below."
+msgstr ""
+
+#: django_logikal/forms/allauth.py
+msgid "Password"
+msgstr ""
+
+#: django_logikal/forms/allauth.py
+msgid "Sign Up"
+msgstr ""
+
+#: django_logikal/forms/allauth.py
+msgid "Sign up"
+msgstr ""
+
+#: django_logikal/forms/allauth.py
+msgid "Sign In"
+msgstr ""
+
+#: django_logikal/forms/allauth.py django_logikal/templates/rest_framework/base.html
+msgid "Sign in"
+msgstr ""
+
+#: django_logikal/forms/allauth.py
+msgid "Reset Password"
+msgstr ""
+
+#: django_logikal/forms/allauth.py
+msgid ""
+"Forgot your password? Enter your email address below, and we will send you a link to set a "
+"new password."
+msgstr ""
+
+#: django_logikal/forms/allauth.py
+msgid "New password"
+msgstr ""
+
+#: django_logikal/forms/allauth.py
+msgid "Set password"
+msgstr ""
+
+#: django_logikal/forms/allauth.py
+msgid "Set Password"
+msgstr ""
+
+#: django_logikal/forms/allauth.py
+msgid "Current password"
+msgstr ""
+
+#: django_logikal/forms/allauth.py
+msgid "Change password"
+msgstr ""
+
+#: django_logikal/forms/allauth.py
+msgid "Change Password"
+msgstr ""
+
+#: django_logikal/forms/generic.py
+msgid "Back"
+msgstr ""
+
+#: django_logikal/models/base.py
+msgid "email"
+msgstr ""
+
+#: django_logikal/models/base.py
+msgid "admin"
+msgstr ""
+
+#: django_logikal/models/base.py
+msgid "active"
+msgstr ""
+
+#: django_logikal/models/base.py
+msgid "name"
+msgstr ""
+
+#: django_logikal/models/base.py
+msgid "nickname"
+msgstr ""
+
+#: django_logikal/models/base.py
+msgid "user"
+msgstr ""
+
+#: django_logikal/models/base.py
+msgid "users"
+msgstr ""
+
+#: django_logikal/settings/common/base.py
+msgid "English (United States)"
+msgstr ""
+
+#: django_logikal/templates/account/messages/logged_out.txt
+msgid "Successfully signed out."
+msgstr ""
+
+#: django_logikal/templates/django_logikal/forms/widgets/password.html.j
+msgid "Show password"
+msgstr ""
+
+#: django_logikal/templates/django_logikal/forms/widgets/password.html.j
+msgid "Hide password"
+msgstr ""
+
+#: django_logikal/templates/rest_framework/base.html
+msgid "Sign out"
+msgstr ""
+
+#: django_logikal/templates/socialaccount/messages/login_canceled.txt
+msgid "Sign-in was canceled. Please try again."
+msgstr ""
+

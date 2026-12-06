@@ -10,7 +10,6 @@ from django.contrib import messages
 from django.http import HttpRequest
 from django.shortcuts import redirect
 from django.urls import reverse
-from django.utils.translation import gettext as _
 
 from django_logikal.models.base import BaseUser
 
@@ -47,11 +46,14 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
             error == AuthError.CANCELLED  # codespell:ignore cancelled
             and state.get('process', AuthProcess.LOGIN) == AuthProcess.LOGIN
         ):
+            adapter = get_adapter()
             next_url = state.get('next')
-            query = None
-            if next_url and get_adapter().is_safe_url(next_url):
-                query = {'next': next_url}
-            messages.error(request, _('Sign-in was canceled. Please try again.'))
+            query = {'next': next_url} if next_url and adapter.is_safe_url(next_url) else None
+
+            adapter.add_message(
+                request=request, level=messages.ERROR,
+                message_template='socialaccount/messages/login_canceled.txt',
+            )
             raise ImmediateHttpResponse(redirect(reverse('account_auth', query=query)))
 
         super().on_authentication_error(

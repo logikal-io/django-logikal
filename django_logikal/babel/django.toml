@@ -1,12 +1,21 @@
 [extractors]
-jinja2_extended = 'django_logikal.babel.jinja:babel_extract_extended'
+django_template = 'django_logikal.babel.django:babel_extract'
+jinja2_template = 'django_logikal.babel.jinja:babel_extract'
 
 [[mappings]]
 method = 'python'
 pattern = '**.py'
 
 [[mappings]]
-method = 'jinja2_extended'
+method = 'django_template'
+pattern = ['**/templates/**.html', '**/templates/**.txt']
+
+[[mappings]]
+method = 'ignore'
+pattern = 'templates/django_logikal/components/**.html.j'
+
+[[mappings]]
+method = 'jinja2_template'
 pattern = '**.html.j'
 silent = 'false'
 trimmed = 'true'
