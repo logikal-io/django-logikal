@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 from pytest import raises
 from pytest_mock import MockerFixture
 from rest_framework.views import APIView
@@ -8,7 +10,7 @@ from django_logikal.validation import ValidationMiddleware
 def test_skipping(mocker: MockerFixture) -> None:
     request = mocker.Mock(
         headers={'Content-Type': 'text/html'},
-        status_code=200,
+        status_code=HTTPStatus.OK,
         content=b'',
         resolver_match=mocker.Mock(app_name='test', route='test/', func=None),
         path='/test/',

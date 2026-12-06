@@ -3,7 +3,7 @@ from typing import Any
 from allauth.core import ratelimit
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, HttpResponseNotAllowed
 from django.shortcuts import redirect
 from django.views.generic import TemplateView
 
@@ -22,6 +22,8 @@ class AuthView(PublicViewMixin, HTMXFormView[AuthForm]):  # pylint: disable=too-
     form_class = AuthForm
 
     def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        if settings.SOCIALACCOUNT_ONLY:  # type: ignore[misc]
+            return HttpResponseNotAllowed(permitted_methods=['GET', 'HEAD', 'OPTIONS'])
         htmx = request.htmx  # type: ignore[attr-defined]
         action = VALIDATION_RATE_LIMIT_KEY if htmx else AUTH_RATE_LIMIT_KEY
         if response := ratelimit.consume_or_429(request, action=action):
@@ -29,6 +31,8 @@ class AuthView(PublicViewMixin, HTMXFormView[AuthForm]):  # pylint: disable=too-
         return super().post(request, *args, **kwargs)
 
     def get_context_data(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        if settings.SOCIALACCOUNT_ONLY:  # type: ignore[misc]
+            kwargs['form'] = None
         return {
             **super().get_context_data(*args, **kwargs),
             'provider_login_urls': {

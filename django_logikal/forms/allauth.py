@@ -19,6 +19,7 @@ class SignupForm(account.AuthForm, forms.SignupForm):  # type: ignore[misc]
     class Meta(generic.FormMeta):
         id = 'signup'
         action_url_name = 'account_signup'
+        header = _('Sign Up')
         action_button_text = _('Sign up')
         back_url_name = 'account_auth'
 
@@ -42,6 +43,7 @@ class LoginForm(account.AuthForm, forms.LoginForm):  # type: ignore[misc]
     class Meta(generic.FormMeta):
         id = 'login'
         action_url_name = 'account_login'
+        header = _('Sign In')
         action_button_text = _('Sign in')
         back_url_name = 'account_auth'
 

@@ -72,4 +72,15 @@ def check_settings(*_args: Any, **_kwargs: Any) -> list[Error]:
             obj=str(settings), id='django_logikal.E004'
         ))
 
+    # Check SOCIALACCOUNT_ONLY and ALLAUTH_SOCIAL_PROVIDERS
+    if (
+        'allauth' in getattr(settings, 'INSTALLED_APPS', [])
+        and getattr(settings, 'SOCIALACCOUNT_ONLY', False)
+        and not getattr(settings, 'ALLAUTH_SOCIAL_PROVIDERS', None)
+    ):
+        errors.append(Error(
+            msg='SOCIALACCOUNT_ONLY requires at least one configured social auth provider',
+            obj=str(settings), id='django_logikal.E005',
+        ))
+
     return errors

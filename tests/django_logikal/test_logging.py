@@ -1,5 +1,6 @@
 import logging
 import sys
+from http import HTTPStatus
 from typing import Any
 
 from django_logikal.logging import ConsoleLogFormatter
@@ -30,22 +31,22 @@ def test_colored_message() -> None:
     print(formatter.format(record(logging.DEBUG)))
 
     # Normal responses
-    print(formatter.format(record(logging.INFO, 100)))
-    print(formatter.format(record(logging.INFO, 200)))
-    print(formatter.format(record(logging.INFO, 302)))
-    print(formatter.format(record(logging.INFO, 304)))
+    print(formatter.format(record(logging.INFO, HTTPStatus.CONTINUE)))
+    print(formatter.format(record(logging.INFO, HTTPStatus.OK)))
+    print(formatter.format(record(logging.INFO, HTTPStatus.FOUND)))
+    print(formatter.format(record(logging.INFO, HTTPStatus.NOT_MODIFIED)))
 
     # Error responses
-    print(formatter.format(record(logging.WARNING, 404)))
-    print(formatter.format(record(logging.ERROR, 400)))
-    print(formatter.format(record(logging.ERROR, 500)))
+    print(formatter.format(record(logging.WARNING, HTTPStatus.NOT_FOUND)))
+    print(formatter.format(record(logging.ERROR, HTTPStatus.BAD_REQUEST)))
+    print(formatter.format(record(logging.ERROR, HTTPStatus.INTERNAL_SERVER_ERROR)))
 
     # Exceptions
     try:
         raise RuntimeError('Test')
     except RuntimeError:
         print(formatter.format(record(
-            level=logging.ERROR, status_code=500,
+            level=logging.ERROR, status_code=HTTPStatus.INTERNAL_SERVER_ERROR,
             message='Internal Server Error',
             exc_info=sys.exc_info(), stack='Stack Trace')
         ))

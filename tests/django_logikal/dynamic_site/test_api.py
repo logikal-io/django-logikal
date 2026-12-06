@@ -1,4 +1,5 @@
 import re
+from http import HTTPStatus
 
 from django.test import Client
 from pytest_logikal import Browser, LiveURL, set_browser
@@ -26,7 +27,7 @@ def test_browsable_api(live_url: LiveURL, browser: Browser, user: User) -> None:
 
 def test_json_api(live_url: LiveURL, client: Client, user: User) -> None:
     response = client.get(live_url('api-root'))
-    assert response.status_code == 403
+    assert response.status_code == HTTPStatus.FORBIDDEN
 
     client.force_login(user)
     root_response = client.get(live_url('api-root')).json()

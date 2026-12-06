@@ -23,7 +23,7 @@ def auth_urls() -> IncludeType:
     """
     Return URLs for the :std:doc:`allauth <allauth:index>` app.
     """
-    from allauth import urls
+    from allauth import urls as allauth_urls
 
     from django_logikal.views import account, allauth
 
@@ -40,17 +40,19 @@ def auth_urls() -> IncludeType:
         provider_module = provider.lower()
         public_view_names.extend([f'{provider_module}_login', f'{provider_module}_callback'])
 
-    for url in urls.urlpatterns:
+    for url in allauth_urls.urlpatterns:
         for url_item in getattr(url, 'url_patterns', [url]):
             url_name = getattr(url_item, 'name', None)
             if url_name in public_view_names and url_item.callback:
                 url_item.callback = public(url_item.callback)
 
-    # Views for the improved flow
-    urls.urlpatterns = [
-        *[
+    account_paths = [
+        path('auth/', account.AuthView.as_view(), name='account_auth'),
+    ]
+    if not settings.SOCIALACCOUNT_ONLY:  # type: ignore[misc]
+        # Password authentication flow
+        account_paths.extend([
             path('', account.AccountView.as_view(), name='account'),
-            path('auth/', account.AuthView.as_view(), name='account_auth'),
             path('signup/', allauth.SignupView.as_view(), name='account_signup'),
             path('login/', allauth.LoginView.as_view(), name='account_login'),
             path('password/reset/', allauth.PasswordResetView.as_view(),
@@ -62,10 +64,8 @@ def auth_urls() -> IncludeType:
                  name='account_set_password'),
             path('password/change/', allauth.PasswordChangeView.as_view(),
                  name='account_change_password'),
-        ],
-        *urls.urlpatterns,
-    ]
-    return include(urls)
+        ])
+    return include([*account_paths, *allauth_urls.urlpatterns])
 
 
 def admin_urls(admin_site: django_admin.AdminSite, use_allauth: bool) -> IncludeType:

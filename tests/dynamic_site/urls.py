@@ -1,5 +1,6 @@
 from datetime import date, datetime, timezone
 from decimal import Decimal
+from http import HTTPStatus
 from typing import Any
 
 from django.conf.urls.i18n import i18n_patterns
@@ -29,10 +30,10 @@ app_name = 'dynamic_site'
 template = TemplateWithContext(app=app_name, extra_context={'template_extra_context': 'template'})
 template_localized = Template(app=f'{app_name}_localized')
 
-handler400 = ERROR_HANDLERS[400]
-handler403 = ERROR_HANDLERS[403]
-handler404 = ERROR_HANDLERS[404]
-handler500 = ERROR_HANDLERS[500]
+handler400 = ERROR_HANDLERS[HTTPStatus.BAD_REQUEST]
+handler403 = ERROR_HANDLERS[HTTPStatus.FORBIDDEN]
+handler404 = ERROR_HANDLERS[HTTPStatus.NOT_FOUND]
+handler500 = ERROR_HANDLERS[HTTPStatus.INTERNAL_SERVER_ERROR]
 
 api_router = APIRouter()
 api_router.register('projects', models.ProjectViewSet)

@@ -1,4 +1,5 @@
 import re
+from http import HTTPStatus
 
 from django.test import Client
 from django.urls import reverse
@@ -119,7 +120,7 @@ def test_language_switcher(live_url: LiveURL, browser: Browser) -> None:
 @set_browser(scenarios.desktop)
 def test_internal(live_app_url: LiveURL, browser: Browser, client: Client, user: User) -> None:
     response = client.get(live_app_url('internal'))
-    assert response.status_code == 302
+    assert response.status_code == HTTPStatus.FOUND
     assert response.url == f'{reverse('account_auth')}?next={app_url('internal')}'  # type: ignore
 
     browser.get(live_app_url('internal'))
@@ -134,7 +135,7 @@ def test_internal(live_app_url: LiveURL, browser: Browser, client: Client, user:
 def test_invalid_html(live_app_url: LiveURL, browser: Browser, client: Client) -> None:
     response = client.get(live_app_url('invalid_html'))
     source = response.content.decode()
-    assert response.status_code == 500
+    assert response.status_code == HTTPStatus.INTERNAL_SERVER_ERROR
     assert 'HTML Validation Error' in source
     assert '<b class="error">Error:</b> Element “h” not allowed' in source
     assert '<b class="error">Error:</b> Unclosed element “h”' in source
