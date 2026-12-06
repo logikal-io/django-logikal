@@ -13,13 +13,13 @@ def babel_extract(
     options: Mapping[str, str],
 ) -> Iterator[tuple[int, str | tuple[str, ...], list[str], str | None]]:
     # Translate Django translation tags into standard gettext function invocations
-    source = templatize(fileobj.read().decode(options.get('encoding', 'utf-8')))
+    source = templatize(fileobj.read().decode(encoding=options.get('encoding', 'utf-8')))
 
     # Ignore indentation
     source = '\n'.join(line.lstrip() for line in source.split('\n'))
 
     yield from extract_python(
-        fileobj=BytesIO(source.encode('utf-8')),
+        fileobj=BytesIO(source.encode(encoding='utf-8')),
         keywords=keywords,  # type: ignore[arg-type]
         comment_tags=comment_tags,
         options={'encoding': 'utf-8'},

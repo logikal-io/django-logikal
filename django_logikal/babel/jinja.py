@@ -107,7 +107,7 @@ def babel_extract(
     # Load imported macros
     fileobj.seek(0)
     env = environment(**DEFAULT_OPTIONS)
-    template = env.parse(fileobj.read().decode('utf-8'))
+    template = env.parse(fileobj.read().decode(encoding='utf-8'))
     macro_file_names = get_macro_file_names(template=template)
 
     # Load messages from imported macros
