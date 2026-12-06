@@ -354,14 +354,14 @@ def test_social_auth(  # pylint: disable=too-many-arguments
 
 
 @set_browser(scenarios.desktop)
-@override_settings(SOCIALACCOUNT_ONLY=True)
 def test_social_only_auth(live_url: LiveURL, browser: Browser, client: Client) -> None:
-    browser.get(live_url('account_auth'))
-    browser.check()
+    with override_settings(SOCIALACCOUNT_ONLY=True):
+        browser.get(live_url('account_auth'))
+        browser.check()
 
-    # POST requests to the auth URL are not allowed
-    response = client.post(reverse('account_auth'))
-    assert response.status_code == HTTPStatus.METHOD_NOT_ALLOWED
+        # POST requests to the auth URL are not allowed
+        response = client.post(reverse('account_auth'))
+        assert response.status_code == HTTPStatus.METHOD_NOT_ALLOWED
 
 
 @mark.django_db
