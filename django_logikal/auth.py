@@ -1,11 +1,16 @@
 from typing import Any
 
-from allauth.account.adapter import DefaultAccountAdapter
+from allauth.account.adapter import DefaultAccountAdapter, get_adapter as get_account_adapter
 from allauth.account.utils import user_field
+from allauth.core.exceptions import ImmediateHttpResponse
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 from allauth.socialaccount.models import SocialLogin
+from allauth.socialaccount.providers.base import AuthError, AuthProcess, Provider
+from django.contrib import messages
 from django.http import HttpRequest
+from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils.translation import gettext as _
 
 from django_logikal.models.base import BaseUser
 
@@ -32,3 +37,24 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
 
         user_field(user, 'name', name)
         return user  # type: ignore[no-any-return]
+
+    def on_authentication_error(
+        self, request: HttpRequest, provider: Provider, error: str | None = None,
+        exception: Exception | None = None, extra_context: dict[str, Any] | None = None,
+    ) -> None:
+        state = (extra_context or {}).get('state') or {}
+        if (
+            error == AuthError.CANCELLED  # codespell:ignore cancelled
+            and state.get('process', AuthProcess.LOGIN) == AuthProcess.LOGIN
+        ):
+            next_url = state.get('next')
+            query = None
+            if next_url and get_account_adapter().is_safe_url(next_url):
+                query = {'next': next_url}
+            messages.error(request, _('Sign-in was canceled. Please try again.'))
+            raise ImmediateHttpResponse(redirect(reverse('account_auth', query=query)))
+
+        super().on_authentication_error(
+            request=request, provider=provider,
+            error=error, exception=exception, extra_context=extra_context,
+        )

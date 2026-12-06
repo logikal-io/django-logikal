@@ -1,6 +1,7 @@
 # pylint: disable=too-many-ancestors
 from collections.abc import Callable
 from functools import wraps
+from http import HTTPStatus
 from typing import Any
 
 from django.db import models
@@ -102,10 +103,10 @@ class HTMXFormMixin[Form: BaseForm](BaseFormView[Form]):
         if request.htmx:  # type: ignore[attr-defined]
             fields = list(request.POST)
             if len(fields) != 1:
-                return HttpResponse(status=204)  # incorrect request, do nothing
+                return HttpResponse(status=HTTPStatus.NO_CONTENT)  # incorrect request, do nothing
             form = self.get_form()
             if fields[0] not in form.fields:
-                return HttpResponse(status=204)  # incorrect request, do nothing
+                return HttpResponse(status=HTTPStatus.NO_CONTENT)  # incorrect request, do nothing
             return HttpResponse(form[fields[0]].errors.render())
         return super().post(request, *args, **kwargs)
 
@@ -155,8 +156,8 @@ def server_error_view(*args: Any, **kwargs: Any) -> HttpResponseServerError:
 
 #: Standard error handler views.
 ERROR_HANDLERS = {
-    400: server_error_view,
-    403: page_not_found_view,
-    404: page_not_found_view,
-    500: server_error_view,
+    HTTPStatus.BAD_REQUEST: server_error_view,
+    HTTPStatus.FORBIDDEN: page_not_found_view,
+    HTTPStatus.NOT_FOUND: page_not_found_view,
+    HTTPStatus.INTERNAL_SERVER_ERROR: server_error_view,
 }

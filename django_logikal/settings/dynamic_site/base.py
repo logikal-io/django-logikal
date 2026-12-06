@@ -156,6 +156,10 @@ class BaseSettings(CommonBaseSettings):
         settings['ACCOUNT_USER_MODEL_USERNAME_FIELD'] = None
 
         # Allauth: social account providers
+        settings.setdefault('SOCIALACCOUNT_ONLY', False)
+        if settings['SOCIALACCOUNT_ONLY']:  # pragma: no cover, defensive line
+            settings['ACCOUNT_EMAIL_VERIFICATION'] = 'none'  # system check fails otherwise
+
         auth_config = tool_config('django_logikal').get('auth', {})
         settings['ALLAUTH_SOCIAL_PROVIDERS'] = auth_config.get('social_providers', {})
         if not settings['ALLAUTH_SOCIAL_PROVIDERS']:

@@ -1,5 +1,7 @@
 import re
+from http import HTTPStatus
 from time import time
+from urllib.parse import parse_qs, urlsplit
 
 import jwt
 from anymail.message import AnymailMessage
@@ -137,7 +139,7 @@ def test_field_validation(live_url: LiveURL, browser: Browser) -> None:
 @mark.parametrize('data', [{}, {'unknown': 'value'}])
 def test_invalid_field_validation(client: Client, data: dict[str, str]) -> None:
     response = client.post(reverse('account_auth'), data=data, headers={'HX-Request': 'true'})
-    assert response.status_code == 204
+    assert response.status_code == HTTPStatus.NO_CONTENT
 
 
 @mark.django_db
@@ -152,9 +154,9 @@ def test_rate_limited(
     headers: dict[str, str],
 ) -> None:
     consume = mocker.patch('allauth.core.ratelimit.consume_or_429')
-    consume.return_value = HttpResponse(status=429)
+    consume.return_value = HttpResponse(status=HTTPStatus.TOO_MANY_REQUESTS)
     response = client.post(reverse(view_name), headers=headers)
-    assert response.status_code == 429
+    assert response.status_code == HTTPStatus.TOO_MANY_REQUESTS
     consume.assert_called_once()
 
 
@@ -177,11 +179,11 @@ def test_validation_rate_limit(client: Client) -> None:
     try:
         # Validation can be used twice before exhausting its quota in this test
         headers = {'HX-Request': 'true'}
-        for expected_status_code in [200, 200, 429]:
+        for expected_status_code in [HTTPStatus.OK, HTTPStatus.OK, HTTPStatus.TOO_MANY_REQUESTS]:
             assert client.post(url, data=data, headers=headers).status_code == expected_status_code
 
         # Validation has not consumed the login quota, so login can be called once
-        for expected_status_code in [200, 429]:
+        for expected_status_code in [HTTPStatus.OK, HTTPStatus.TOO_MANY_REQUESTS]:
             assert client.post(url, data=data).status_code == expected_status_code
     finally:
         cache.clear()
@@ -349,6 +351,55 @@ def test_social_auth(  # pylint: disable=too-many-arguments
     )
     user = User.objects.get(email=TEST_USER)
     assert user.name == expected_name
+
+
+@set_browser(scenarios.desktop)
+@override_settings(SOCIALACCOUNT_ONLY=True)
+def test_social_only_auth(live_url: LiveURL, browser: Browser, client: Client) -> None:
+    browser.get(live_url('account_auth'))
+    browser.check()
+
+    # POST requests to the auth URL are not allowed
+    response = client.post(reverse('account_auth'))
+    assert response.status_code == HTTPStatus.METHOD_NOT_ALLOWED
+
+
+@mark.django_db
+@mark.parametrize('error', ['access_denied', 'server_error'])
+def test_social_auth_error(client: Client, error: str) -> None:
+    factories.site_factory()
+    auth_url = reverse(
+        'account_auth',
+        query={'next': reverse('dynamic_site:internal', query={'parameter': 'value'})},
+    )
+
+    # Get the social provider login URL
+    response = client.get(auth_url)
+    login_url = response.context_data['provider_login_urls']['Google']  # type: ignore[index]
+
+    # POST to the social provider login URL redirects to the social provider
+    response = client.post(login_url)
+    assert response.status_code == HTTPStatus.FOUND
+
+    # Extract the callback URL from the returned social provider redirect
+    state = parse_qs(urlsplit(response['Location']).query)['state'][0]
+    callback_url = reverse('google_callback', query={'error': error, 'state': state})
+
+    if error == 'access_denied':
+        # The `access_denied` response causes a redirect to the original auth URL
+        response = client.get(callback_url)
+        assert response.status_code == HTTPStatus.FOUND
+        assert response['Location'] == auth_url
+
+        # The resulting page after the redirect contains an appropriate error message
+        response = client.get(auth_url)
+        assert 'Sign-in was canceled' in response.content.decode()
+
+    if error == 'server_error':
+        # The `server_error` response causes a standard allauth error template to render
+        with override_settings(ACCOUNT_TEMPLATE_EXTENSION='html'):
+            response = client.get(callback_url)
+        assert response.status_code == HTTPStatus.UNAUTHORIZED
 
 
 @set_browser(scenarios.desktop)

@@ -1,4 +1,5 @@
 import re
+from http import HTTPStatus
 from pathlib import Path
 
 import robots
@@ -19,7 +20,12 @@ register(factories.RobotsRuleFactory, _name='robots_rule')
 
 @set_browser(scenarios.desktop)
 def test_error_pages(live_url: LiveURL, client: Client, browser: Browser) -> None:
-    response_error_codes = {400: 500, 403: 404, 404: 404, 500: 500}
+    response_error_codes = {
+        HTTPStatus.BAD_REQUEST: HTTPStatus.INTERNAL_SERVER_ERROR,
+        HTTPStatus.FORBIDDEN: HTTPStatus.NOT_FOUND,
+        HTTPStatus.NOT_FOUND: HTTPStatus.NOT_FOUND,
+        HTTPStatus.INTERNAL_SERVER_ERROR: HTTPStatus.INTERNAL_SERVER_ERROR,
+    }
     for code in ERROR_HANDLERS:
         url = live_url(f'error:{code}')
         response = client.get(url)
@@ -83,7 +89,7 @@ def test_email(
 def test_redirect(live_app_url: LiveURL, client: Client) -> None:
     args = '?key=value'
     response = client.get(live_app_url('redirect') + args)
-    assert response.status_code == 302
+    assert response.status_code == HTTPStatus.FOUND
     assert response.url == app_url('home') + args  # type: ignore[attr-defined]
 
 

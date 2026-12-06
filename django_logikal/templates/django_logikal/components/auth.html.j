@@ -25,9 +25,15 @@
 
   #}
   <div class="form-group">
-    {{ form.with_meta(header=header) }}
+    {% if form %}
+      {{ form.with_meta(header=header) }}
+    {% else %}
+      <h1>{{ header }}</h1>
+    {% endif %}
     {% if provider_login_urls %}
-      <p>{{ _('or') }}</p>
+      {% if form %}
+        <p>{{ _('or') }}</p>
+      {% endif %}
       <div class="actions">
         {% for provider, login_url in provider_login_urls.items() %}
           <form action="{{ login_url }}" method="post">

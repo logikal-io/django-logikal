@@ -1,6 +1,7 @@
 import logging
 import warnings
 from collections.abc import Callable
+from http import HTTPStatus
 from time import localtime, strftime
 from typing import Any
 
@@ -35,11 +36,11 @@ class ConsoleLogFormatter(logging.Formatter):
             return message
         if 100 <= status_code < 200:
             style = 'HTTP_INFO'
-        elif status_code == 304:
+        elif status_code == HTTPStatus.NOT_MODIFIED:
             style = 'HTTP_NOT_MODIFIED'
         elif 300 <= status_code < 400:
             style = 'HTTP_REDIRECT'
-        elif status_code == 404:
+        elif status_code == HTTPStatus.NOT_FOUND:
             style = 'HTTP_NOT_FOUND'
         elif 400 <= status_code < 500:
             style = 'HTTP_BAD_REQUEST'

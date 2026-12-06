@@ -1,5 +1,6 @@
 import re
 from datetime import date
+from http import HTTPStatus
 from typing import cast
 
 from django import forms
@@ -49,7 +50,7 @@ def test_htmx_update_get(rf: RequestFactory) -> None:
 
     # Check that the template has been rendered with the appropriate context
     assert isinstance(response, TemplateResponse)
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.context_data is not None
     assert response.context_data['object'] == project
     assert response.context_data['form'].initial['name'] == 'original'
@@ -70,7 +71,7 @@ def test_htmx_update_submission(rf: RequestFactory) -> None:
     # Check that the new value has been saved and a redirect has been issued
     project.refresh_from_db()
     assert project.name == 'renamed'
-    assert response.status_code == 302
+    assert response.status_code == HTTPStatus.FOUND
     assert response.headers['Location'] == ProjectUpdateView.success_url
 
 
@@ -93,7 +94,7 @@ def test_htmx_update_validation(rf: RequestFactory, status: Status) -> None:
     assert project.name == 'original'
 
     # Check the validation result
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     if status == Status.PLANNING:
         assert '<li>Only active projects can be renamed.</li>' in response_content
     else:
@@ -117,7 +118,7 @@ def test_set_language(client: Client) -> None:
     )
 
     expected_path = f'/{target_language}/localisation/'  # codespell:ignore localisation
-    assert response.status_code == 302
+    assert response.status_code == HTTPStatus.FOUND
     assert response.headers['Location'] == expected_path
     assert response.cookies[settings.LANGUAGE_COOKIE_NAME].value == target_language
 
@@ -128,6 +129,6 @@ def test_set_language(client: Client) -> None:
         {'next': return_path, 'language': current_path_language},
     )
 
-    assert response.status_code == 302
+    assert response.status_code == HTTPStatus.FOUND
     assert response.headers['Location'] == return_path
     assert settings.LANGUAGE_COOKIE_NAME not in response.cookies

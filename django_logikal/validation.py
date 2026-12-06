@@ -1,4 +1,5 @@
 import re
+from http import HTTPStatus
 from itertools import chain
 from logging import getLogger
 from typing import Any
@@ -51,7 +52,7 @@ class ValidationMiddleware(Middleware):
         if (  # pylint: disable=too-many-boolean-expressions
             not response.headers['Content-Type'].startswith('text/html')
             or getattr(request, 'htmx', None)
-            or (response.status_code != 200 and app_name != 'error')
+            or (response.status_code != HTTPStatus.OK and app_name != 'error')
             or app_name in self._skipped_apps
             or skipped_view_class
             or skipped_route
@@ -85,6 +86,9 @@ class ValidationMiddleware(Middleware):
                 )),
                 'errors': errors,
             }
-            response = render(request, template_name=template, context=context, status=500)
+            response = render(
+                request, template_name=template, context=context,
+                status=HTTPStatus.INTERNAL_SERVER_ERROR,
+            )
             response.reason_phrase = 'Invalid HTML'
         return response
