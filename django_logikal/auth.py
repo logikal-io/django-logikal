@@ -1,6 +1,6 @@
 from typing import Any
 
-from allauth.account.adapter import DefaultAccountAdapter, get_adapter as get_account_adapter
+from allauth.account.adapter import DefaultAccountAdapter, get_adapter
 from allauth.account.utils import user_field
 from allauth.core.exceptions import ImmediateHttpResponse
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
@@ -49,7 +49,7 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
         ):
             next_url = state.get('next')
             query = None
-            if next_url and get_account_adapter().is_safe_url(next_url):
+            if next_url and get_adapter().is_safe_url(next_url):
                 query = {'next': next_url}
             messages.error(request, _('Sign-in was canceled. Please try again.'))
             raise ImmediateHttpResponse(redirect(reverse('account_auth', query=query)))
