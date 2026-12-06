@@ -1,1 +1,2 @@
-You successfully logged out.
+{% load i18n %}
+{% translate 'Successfully signed out.' %}

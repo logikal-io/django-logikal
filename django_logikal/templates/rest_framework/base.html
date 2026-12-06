@@ -1,5 +1,5 @@
 {% extends 'rest_framework/base.html' %}
-{% load static %}
+{% load i18n static %}
 
 {% block style %}
   {{ block.super }}
@@ -24,10 +24,14 @@
         <b class="caret"></b>
       </a>
       <ul class="dropdown-menu">
-        <li><a href='{% url 'admin:logout' %}?next={{ request.path }}'>Log out</a></li>
+        <li>
+          <a href='{% url 'admin:logout' %}?next={{ request.path }}'>{% translate 'Sign out' %}</a>
+        </li>
       </ul>
     </li>
   {% else %}
-    <li><a href='{% url 'admin:login' %}?next={{ request.path }}'>Log in</a></li>
+    <li>
+      <a href='{% url 'admin:login' %}?next={{ request.path }}'>{% translate 'Sign in' %}</a>
+    </li>
   {% endif %}
 {% endblock %}
