@@ -2,6 +2,7 @@ from typing import Any
 
 from django.apps import AppConfig
 from django.conf import global_settings, settings
+from django.contrib.admin import apps as admin_apps
 from django.core.checks import Error, register
 from django.db.migrations import writer
 from django.template.loader import get_template
@@ -28,6 +29,11 @@ class DjangoLogikalConfig(AppConfig):
 
         # Format migrations
         writer.MigrationWriter = FormattedMigrationWriter  # type: ignore[misc]
+
+
+class AdminConfig(admin_apps.AdminConfig):
+    default = False
+    default_site = 'django_logikal.admin.AdminSite'
 
 
 @register
