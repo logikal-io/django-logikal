@@ -188,7 +188,7 @@ class BaseSettings(CommonBaseSettings):
     @classmethod
     def apply(cls, settings: Settings) -> None:
         cls.extend(settings['INSTALLED_APPS'], [
-            'django.contrib.admin',
+            'django_logikal.apps.AdminConfig',  # customized Django admin site
             'django.contrib.messages',  # required by Django admin and django-allauth
             'django.contrib.sessions',  # required by Django admin
             'anymail',
