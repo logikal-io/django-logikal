@@ -62,7 +62,7 @@ document.querySelectorAll(
             menu.querySelectorAll('li.open').forEach((menuItem) => {
               if (!(menuItem === item || menuItem.contains(item))) {
                 menuItem.classList.remove('open');
-                menuItem.querySelector('button').forEach((button) => {
+                menuItem.querySelectorAll(':scope > button').forEach((button) => {
                   button.setAttribute('aria-expanded', false);
                 });
               }
@@ -80,7 +80,9 @@ window.document.addEventListener('click', (event) => {
       // Close all open menus (except in the mobile menu, and except parents)
       if (!item.closest('menu.mobile') && !event.composedPath().includes(item)) {
         item.classList.remove('open');
-        item.querySelector('button').setAttribute('aria-expanded', false);
+        item.querySelectorAll(':scope > button').forEach((button) => {
+          button.setAttribute('aria-expanded', false);
+        });
       }
     },
   );
