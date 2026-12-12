@@ -53,13 +53,14 @@
                 class="icon dropdown"
                 role="menuitem"
                 title="{{ _('Change language') }}"
-                aria-label="{{ _('Change language') }}"
+                aria-describedby="{{ id }}-dropdown-description"
                 aria-haspopup="menu"
                 aria-expanded="false"
                 aria-controls="{{ id }}-form">
           {{ text or available_languages[current_language_code] }}
-          {{ include_static(dropdown_button_icon) }}
+          <span aria-hidden="true">{{ include_static(dropdown_button_icon) }}</span>
         </button>
+        <span id="{{ id }}-dropdown-description" hidden>{{ _('Change language') }}</span>
       {% endif %}
       {% if compact_button %}
         <button type="button"
