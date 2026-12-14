@@ -39,6 +39,7 @@ class BaseSettings(CommonBaseSettings):
 
     # Internationalization
     LANGUAGE_COOKIE_NAME = 'language'
+    LANGUAGE_COOKIE_AGE = 365 * 24 * 60 * 60  # 1 year (default: session)
     LANGUAGE_COOKIE_SAMESITE = 'Lax'
 
     # Authentication
