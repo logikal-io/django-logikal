@@ -8,6 +8,7 @@ from logikal_utils.project import tool_config
 from stormware.amazon.auth import AWSAuth
 from stormware.google.secrets import SecretManager
 
+from django_logikal.env import option_is_set
 from django_logikal.settings import Settings
 from django_logikal.settings.common.base import CommonBaseSettings
 from django_logikal.views.generic import (
@@ -169,21 +170,24 @@ class BaseSettings(CommonBaseSettings):
         settings['SOCIALACCOUNT_ADAPTER'] = 'django_logikal.auth.SocialAccountAdapter'
         settings['SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT'] = True
         settings['SOCIALACCOUNT_PROVIDERS'] = {}
+        for provider in settings['ALLAUTH_SOCIAL_PROVIDERS']:
+            provider_package = f'allauth.socialaccount.providers.{provider}'
+            if not installed(provider_package):
+                raise RuntimeError(f'Invalid auth provider "{provider}"')
+            cls.append(settings['INSTALLED_APPS'], provider_package)
+
+        # Configure social providers
+        if option_is_set('collectstatic'):  # skip during static file collection
+            return
+
         with SecretManager() as secrets:
             for provider in settings['ALLAUTH_SOCIAL_PROVIDERS']:
-                provider_package = f'allauth.socialaccount.providers.{provider}'
-                if not installed(provider_package):
-                    raise RuntimeError(f'Invalid auth provider "{provider}"')
-
-                cls.append(settings['INSTALLED_APPS'], provider_package)
                 secret_path = '-'.join([
                     settings['SECRET_PATH_PREFIX'],
                     settings['ALLAUTH_SOCIAL_PROVIDER_SECRET_PATH_PREFIX'],
                     provider,
                 ])
-                settings['SOCIALACCOUNT_PROVIDERS'][provider] = json.loads(
-                    secrets[secret_path],
-                )
+                settings['SOCIALACCOUNT_PROVIDERS'][provider] = json.loads(secrets[secret_path])
 
     @classmethod
     def apply(cls, settings: Settings) -> None:
