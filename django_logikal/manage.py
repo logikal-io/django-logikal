@@ -24,6 +24,8 @@ def main(args: Sequence[str] = tuple(sys.argv[1:])) -> int:
         set_option('offline')
     if util_args.cloud_logging:
         set_option('cloud_logging')
+    if manage_args and manage_args[0] == 'collectstatic':
+        set_option('collectstatic')
     if '-h' in manage_args or '--help' in manage_args:
         print(f'{parser.format_help()}\nCommand:{'' if len(manage_args) == 1 else '\n'}')
 
