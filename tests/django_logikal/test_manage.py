@@ -24,7 +24,6 @@ def test_main(mocker: MockerFixture, capsys: CaptureFixture[str]) -> None:
 def test_collectstatic(mocker: MockerFixture) -> None:
     mocker.patch('django_logikal.manage.sys.path')  # to avoid modifying it
     mocker.patch('django_logikal.manage.environ')  # to avoid modifying it
-
     mocker.patch(
         'django_logikal.settings.dynamic_site.base.SecretManager',
         side_effect=AssertionError,  # ensure calls to Secret Manager fail
